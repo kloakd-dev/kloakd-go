@@ -217,6 +217,62 @@ func TestHandOff_APollURLOffTheAPIHostIsRefused(t *testing.T) {
 	if err == nil || !strings.Contains(err.Error(), "not on the API host") {
 		t.Fatalf("expected a refusal, got %v", err)
 	}
+	var refused *PollURLRefusedError
+	if !errorsAs(err, &refused) || refused.Code != "poll_url_refused" || refused.PollURL != body["poll_url"] {
+		t.Fatalf("expected *PollURLRefusedError, got %#v", err)
+	}
+}
+
+// GAP-SEC-37: the poll carries the API key, so it goes only to the base URL's
+// scheme and host; another one is refused before any request is sent there.
+func TestHandOff_APollURLOffTheBaseURLOriginSendsNothingThere(t *testing.T) {
+	elsewhereHits := 0
+	elsewhere := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		elsewhereHits++
+		jsonHandler(200, map[string]interface{}{"status": "completed", "result": map[string]interface{}{}})(w, r)
+	}))
+	defer elsewhere.Close()
+	hostOnly := strings.TrimPrefix(elsewhere.URL, "http://")
+	for _, pollURL := range []string{
+		elsewhere.URL + "/api/v1/organizations/o/handoff/job-1",
+		"//" + hostOnly + "/api/v1/organizations/o/handoff/job-1",
+		"https://api.kloakd.dev/x",
+		"javascript:alert(1)",
+		"http://%zz/x",
+	} {
+		body := handoff202()
+		body["poll_url"] = pollURL
+		_, server := newRouteServer(map[string]http.HandlerFunc{"POST nexus/synthesize": jsonHandler(202, body)})
+		_, err := newPollingClient(server).Nexus.Synthesize(context.Background(), "https://x", "<html/>", "g")
+		server.Close()
+		var refused *PollURLRefusedError
+		if !errorsAs(err, &refused) {
+			t.Fatalf("%s: expected *PollURLRefusedError, got %v", pollURL, err)
+		}
+		if refused.AllowedOrigin != server.URL {
+			t.Errorf("%s: allowed origin %q, want %q", pollURL, refused.AllowedOrigin, server.URL)
+		}
+	}
+	if elsewhereHits != 0 {
+		t.Fatalf("the other host got %d requests", elsewhereHits)
+	}
+}
+
+func TestHandOff_AFullPollURLOnTheBaseURLIsFollowed(t *testing.T) {
+	var server *httptest.Server
+	_, server = newRouteServer(map[string]http.HandlerFunc{
+		"POST nexus/synthesize": func(w http.ResponseWriter, r *http.Request) {
+			body := handoff202()
+			body["poll_url"] = server.URL + "/api/v1/organizations/" + testOrgID + "/handoff/job-1"
+			jsonHandler(202, body)(w, r)
+		},
+		"GET handoff/job-1": jsonHandler(200, map[string]interface{}{"status": "completed",
+			"result": map[string]interface{}{"strategy_id": "s-1"}}),
+	})
+	defer server.Close()
+	if _, err := newPollingClient(server).Nexus.Synthesize(context.Background(), "https://x", "<html/>", "g"); err != nil {
+		t.Fatalf("expected the poll to be followed, got %v", err)
+	}
 }
 
 func TestHandOff_BackoffGrowsAndIsCapped(t *testing.T) {
