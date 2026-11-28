@@ -4,6 +4,21 @@ All notable changes to the KLOAKD Go SDK are documented here.
 
 ## [Unreleased]
 
+### Crawl resource counts (28 November 2026; GAP-SDK-31)
+
+For kobe-scraper main 3ea9db55 (`modules/webgrph/router.py:112-113`,
+`:197-198`). `ROUTES.md` lists the routes.
+
+- `CrawlResult.ResourceBytes` and `BlockedRequests`, and the same two on
+  `PageNode` (`map[string]int`): bytes fetched and requests the extras
+  setting blocked, by request category; nil when the API reports none.
+- `ContinueCrawl` and `ContinueCrawlExtract` docs: pages an earlier part did
+  not get are asked for again, and each attempt uses data.
+- `ExtractOptions.Level` docs: with no level, a Level 1 run that falls short
+  moves to Level 2 once, which uses more data.
+- `ListJobs`, `ListContent`, `ListScrapers` docs: page sizes 1 to 100, page
+  from 1 (the API answers 422 outside them).
+
 For the robots.txt acknowledgement (GAP-DOC-35; the API's contract in
 kobe-scraper `core/compliance/robots.py`, deployed 19 Nov 2026).
 

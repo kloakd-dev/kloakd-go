@@ -1,5 +1,17 @@
 # Routes called by the Go SDK
 
+## Unreleased: crawl resource counts and Kolektr list bounds
+
+From kobe-scraper main 3ea9db55. No route is added or removed; `testdata/routes.tsv` is unchanged.
+
+| Call | Change |
+|---|---|
+| `GET webgrph/crawl/{crawl_id}` | reads `resource_bytes` and `blocked_requests` (`CrawlStatusResponse`, `modules/webgrph/router.py:197-198`) into `CrawlResult.ResourceBytes`, `BlockedRequests` |
+| `GET webgrph/crawl/{crawl_id}/pages` | reads `metadata.resource_bytes` and `metadata.blocked_requests` (`NodeMetadata`, `router.py:112-113`) into `PageNode.ResourceBytes`, `BlockedRequests` |
+| `GET kolektr/jobs` | `page` from 1, `limit` 1 to 100; 422 outside them (`modules/kolektr/router.py:947`, `:953-954`) |
+| `GET kolektr/scrapers` | `page` from 1, `page_size` 1 to 100; 422 outside them (`router.py:1045-1046`) |
+| `GET kolektr/content` | `page` from 1, `page_size` 1 to 100; 422 outside them (`router.py:1189-1190`) |
+
 ## Unreleased: robots.txt acknowledgement
 
 From kobe-scraper `core/compliance/robots.py` (`RobotsAcknowledgementField`, `stop_detail`, `unavailable`), deployed 19 Nov 2026. No route is added or removed; `testdata/routes.tsv` is unchanged.
