@@ -36,7 +36,11 @@ type ExtractOptions struct {
 	// CSS selector, or one without fields, is a 422 (ApiError).
 	// Without it the fields run against the whole page and give one
 	// record, as before. It overrides an item_selector in SchemaSpec.
-	ItemSelector      string
+	ItemSelector string
+	// Level is "level1" or "level2"; empty, the API chooses. In automatic
+	// mode a Level 1 run that fails, or has no value for any asked field,
+	// moves to Level 2 once, which uses more data (LevelReason then says
+	// "moved to level2: ..."). "level1" keeps it at Level 1.
 	Level             string
 	FetchArtifactID   string
 	SessionArtifactID string
@@ -200,7 +204,8 @@ type ListContentOptions struct {
 	Search   string
 }
 
-// ListContent lists content items.
+// ListContent lists content items. Page is from 1 and PageSize 1 to 100;
+// the API answers 422 outside them.
 func (k *KolektrNamespace) ListContent(ctx context.Context, opts *ListContentOptions) (map[string]interface{}, error) {
 	params := map[string]string{}
 	if opts != nil {
@@ -230,7 +235,8 @@ type ListJobsOptions struct {
 	StatusFilter string
 }
 
-// ListJobs lists extraction jobs.
+// ListJobs lists extraction jobs. Page is from 1 and Limit 1 to 100; the
+// API answers 422 outside them.
 func (k *KolektrNamespace) ListJobs(ctx context.Context, opts *ListJobsOptions) (map[string]interface{}, error) {
 	params := map[string]string{}
 	if opts != nil {
@@ -261,7 +267,8 @@ type ListScrapersOptions struct {
 	IsTemplate *bool
 }
 
-// ListScrapers lists scraper configurations.
+// ListScrapers lists scraper configurations. Page is from 1 and PageSize
+// 1 to 100; the API answers 422 outside them.
 func (k *KolektrNamespace) ListScrapers(ctx context.Context, opts *ListScrapersOptions) (map[string]interface{}, error) {
 	params := map[string]string{}
 	if opts != nil {

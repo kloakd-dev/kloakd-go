@@ -255,7 +255,25 @@ func crawlResultFromStatus(crawlID string, status map[string]interface{}) *Crawl
 		DataUsedMB:       optFloatField(status, "data_used_mb"),
 		MaxDataMB:        optFloatField(status, "max_data_mb"),
 		IncludeResources: optStrSliceField(status, "include_resources"),
+		ResourceBytes:    optCountsField(status, "resource_bytes"),
+		BlockedRequests:  optCountsField(status, "blocked_requests"),
 	}
+}
+
+// optCountsField reads a map of request category to number
+// (resource_bytes, blocked_requests); nil when the API sent none.
+func optCountsField(m map[string]interface{}, key string) map[string]int {
+	raw, ok := m[key].(map[string]interface{})
+	if !ok {
+		return nil
+	}
+	out := make(map[string]int, len(raw))
+	for k, v := range raw {
+		if n, ok := v.(float64); ok {
+			out[k] = int(n)
+		}
+	}
+	return out
 }
 
 // CrawlContinueResult is returned by Webgrph.ContinueCrawl.
@@ -272,6 +290,12 @@ type CrawlContinueResult struct {
 // crawl keeps its id, so wait for it again with WaitForCrawl. For any other
 // crawl (not ended, not stopped at its time budget, or already being
 // continued) the API answers 409, returned as an *ApiError.
+//
+// Pages already fetched are not fetched again. Pages an earlier part asked
+// for and did not get (FetchStatus "unfetched") are asked for again,
+// within max_depth, and each attempt uses data like any other fetch; a page
+// the site answered 404 or 410, one robots.txt stopped, files and API
+// endpoints are not.
 //
 // With no options it sends no body, as before. With a *ContinueOptions it
 // sends {max_pages, max_depth} (the set ones): the API clamps them to the
@@ -562,17 +586,19 @@ func parsePageNode(raw map[string]interface{}) PageNode {
 		crawlParent = optStrField(meta, "crawl_parent_url")
 	}
 	return PageNode{
-		ID:             strField(raw, "id"),
-		URL:            strField(raw, "url"),
-		ParentURL:      optStrField(raw, "parent_url"),
-		Depth:          intField(raw, "depth"),
-		Category:       strField(raw, "category"),
-		Title:          title,
-		Children:       strSliceField(raw, "children_urls"),
-		Metadata:       meta,
-		IsGrouping:     boolField(meta, "is_grouping") || boolField(raw, "is_grouping"),
-		CrawlParentURL: crawlParent,
-		FetchStatus:    optStrField(meta, "fetch_status"),
-		FetchError:     optStrField(meta, "fetch_error"),
+		ID:              strField(raw, "id"),
+		URL:             strField(raw, "url"),
+		ParentURL:       optStrField(raw, "parent_url"),
+		Depth:           intField(raw, "depth"),
+		Category:        strField(raw, "category"),
+		Title:           title,
+		Children:        strSliceField(raw, "children_urls"),
+		Metadata:        meta,
+		IsGrouping:      boolField(meta, "is_grouping") || boolField(raw, "is_grouping"),
+		CrawlParentURL:  crawlParent,
+		FetchStatus:     optStrField(meta, "fetch_status"),
+		FetchError:      optStrField(meta, "fetch_error"),
+		ResourceBytes:   optCountsField(meta, "resource_bytes"),
+		BlockedRequests: optCountsField(meta, "blocked_requests"),
 	}
 }
