@@ -173,7 +173,11 @@ type CrawlResult struct {
 	MaxDataMB        *float64
 	IncludeResources []string
 	// ResourceBytes is the crawl's pages' fetch weight in bytes, summed by
-	// request category (resource_bytes), every attempt's; BlockedRequests
+	// request category (resource_bytes), every attempt's, with
+	// "outside_pages": the crawl's requests that belong to no page
+	// (robots.txt, sitemaps, API probes), so the categories come close to
+	// the crawl's data use (a page's own ResourceBytes has no
+	// "outside_pages"); BlockedRequests
 	// the requests IncludeResources blocked, summed by category
 	// (blocked_requests). nil until the crawl reports them.
 	ResourceBytes   map[string]int

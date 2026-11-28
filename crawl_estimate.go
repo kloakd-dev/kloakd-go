@@ -57,7 +57,9 @@ type CrawlEstimatePlanLimits struct {
 // CrawlEstimateSite is what the API's probe of the site found. SitemapPages
 // is nil when no sitemap was found; HomepageLinks (same-host links on the
 // start page) is nil when the start page was not fetched; ProbeError says
-// why the probe failed.
+// why the probe found less, for example that the site did not answer, or
+// that the sitemap could not be read within the probe's 12 s and no page of
+// it was counted (which does not mean the site has none).
 type CrawlEstimateSite struct {
 	Reachable     bool    `json:"reachable"`
 	SitemapPages  *int    `json:"sitemap_pages"`

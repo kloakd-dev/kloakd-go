@@ -323,6 +323,28 @@ func (t *transport) get(ctx context.Context, path string, params map[string]stri
 	return t.request(ctx, http.MethodGet, path, nil, params)
 }
 
+// getRepeated is get with parameters that repeat: each value of a key in
+// repeated is sent once (a list query parameter such as batch-jobs'
+// status). A key without values is not sent.
+func (t *transport) getRepeated(ctx context.Context, path string, params map[string]string, repeated url.Values) (map[string]interface{}, error) {
+	reqURL := t.buildURL(path, params)
+	q := url.Values{}
+	for k, vs := range repeated {
+		for _, v := range vs {
+			q.Add(k, v)
+		}
+	}
+	if len(q) > 0 {
+		sep := "?"
+		if strings.Contains(reqURL, "?") {
+			sep = "&"
+		}
+		reqURL += sep + q.Encode()
+	}
+	_, raw, err := t.doURL(ctx, http.MethodGet, reqURL, nil)
+	return raw, err
+}
+
 // getList is get for a route that answers a JSON array.
 func (t *transport) getList(ctx context.Context, path string, params map[string]string) ([]map[string]interface{}, error) {
 	raw, err := t.request(ctx, http.MethodGet, path, nil, params)
