@@ -2,6 +2,7 @@ package kloakd
 
 import (
 	"context"
+	"net/url"
 	"time"
 )
 
@@ -84,10 +85,15 @@ type BatchJobOptions struct {
 }
 
 // ListBatchJobsOptions pages Client.ListBatchJobs. Zero values mean the
-// API's defaults (page 1, 20 a page; PageSize is 1 to 100).
+// API's defaults (page 1, 20 a page; PageSize is 1 to 100). Status keeps
+// only batches in these states ("pending", "running", "paused",
+// "completed", "failed", "cancelled", "held_quota"; any other value is the
+// API's 422), sent as one repeated status parameter; Total then counts the
+// matching batches. Empty means every state.
 type ListBatchJobsOptions struct {
 	Page     int
 	PageSize int
+	Status   []string
 }
 
 // BatchJobResultsOptions pages Client.GetBatchJobResults. A zero Limit
@@ -169,11 +175,13 @@ func (c *Client) GetBatchJob(ctx context.Context, batchJobID string) (*BatchJob,
 // batch-jobs).
 func (c *Client) ListBatchJobs(ctx context.Context, opts *ListBatchJobsOptions) (*BatchJobsPage, error) {
 	params := map[string]string{}
+	var states []string
 	if opts != nil {
 		setInt(params, "page", opts.Page)
 		setInt(params, "page_size", opts.PageSize)
+		states = opts.Status
 	}
-	raw, err := c.t.get(ctx, "batch-jobs", params)
+	raw, err := c.t.getRepeated(ctx, "batch-jobs", params, url.Values{"status": states})
 	if err != nil {
 		return nil, err
 	}

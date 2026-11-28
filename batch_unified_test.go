@@ -5,6 +5,7 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -204,6 +205,42 @@ func TestBatch_List_SendsPageAndPageSizeOnlyWhenGiven(t *testing.T) {
 	}
 	if queries[0] != "" || queries[1] != "page=3&page_size=50" {
 		t.Errorf("unexpected queries: %q", queries)
+	}
+}
+
+// GAP-SDK-32: Status is sent as one repeated status parameter
+// (kobe-scraper kernel/jobs_runs_router.py list_batch_jobs, alias status).
+func TestBatch_List_SendsEachStatus(t *testing.T) {
+	var queries []url.Values
+	_, server := newRouteServer(map[string]http.HandlerFunc{
+		"GET batch-jobs": func(w http.ResponseWriter, r *http.Request) {
+			queries = append(queries, r.URL.Query())
+			jsonHandler(200, map[string]interface{}{
+				"total": float64(1), "batch_jobs": []interface{}{batchJob("failed", nil)},
+			})(w, r)
+		},
+	})
+	defer server.Close()
+	client := newTestClient(server)
+
+	page, err := client.ListBatchJobs(context.Background(), &ListBatchJobsOptions{PageSize: 10, Status: []string{"failed", "held_quota"}})
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if page.Total != 1 || len(page.BatchJobs) != 1 || page.BatchJobs[0].Status != "failed" {
+		t.Errorf("unexpected page: %+v", page)
+	}
+	if got := queries[0]["status"]; !reflect.DeepEqual(got, []string{"failed", "held_quota"}) {
+		t.Errorf("status = %q", got)
+	}
+	if got := queries[0].Get("page_size"); got != "10" {
+		t.Errorf("page_size = %q", got)
+	}
+	if _, err := client.ListBatchJobs(context.Background(), &ListBatchJobsOptions{Status: []string{}}); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if _, ok := queries[1]["status"]; ok {
+		t.Errorf("an empty Status sent status: %v", queries[1])
 	}
 }
 

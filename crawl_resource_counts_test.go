@@ -29,7 +29,9 @@ func TestWaitForCrawl_ReadsResourceCountsOnTheResultAndItsPages(t *testing.T) {
 		map[string]interface{}{
 			"crawl_id": "c1", "status": "completed", "organization_id": testOrgID,
 			"total_pages": float64(1), "max_depth_reached": float64(0), "error": nil,
-			"resource_bytes":   map[string]interface{}{"document": float64(52340), "script": float64(310200), "data": float64(4100)},
+			// outside_pages: on the status only (kobe-scraper a91d6788
+			// modules/webgrph/module.py:1275, GAP-R1W-425).
+			"resource_bytes":   map[string]interface{}{"document": float64(52340), "script": float64(310200), "data": float64(4100), "outside_pages": float64(34909)},
 			"blocked_requests": map[string]interface{}{"images": float64(41), "fonts": float64(6), "tracking": float64(12)},
 		},
 		map[string]interface{}{
@@ -47,7 +49,7 @@ func TestWaitForCrawl_ReadsResourceCountsOnTheResultAndItsPages(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if want := map[string]int{"document": 52340, "script": 310200, "data": 4100}; !reflect.DeepEqual(result.ResourceBytes, want) {
+	if want := map[string]int{"document": 52340, "script": 310200, "data": 4100, "outside_pages": 34909}; !reflect.DeepEqual(result.ResourceBytes, want) {
 		t.Errorf("ResourceBytes = %v, want %v", result.ResourceBytes, want)
 	}
 	if want := map[string]int{"images": 41, "fonts": 6, "tracking": 12}; !reflect.DeepEqual(result.BlockedRequests, want) {
