@@ -4,6 +4,43 @@ All notable changes to the KLOAKD Go SDK are documented here.
 
 ## [Unreleased]
 
+### Batch list by status, and crawl data notes (28 November 2026; GAP-SDK-32, GAP-SDK-33)
+
+For kobe-scraper main fdc554a4 and later (`kernel/jobs_runs_router.py`
+`list_batch_jobs`, `BatchJobCreate`; `modules/webgrph/module.py`,
+`modules/webgrph/crawl_estimate.py`). `ROUTES.md` lists the routes.
+
+#### Added
+- `ListBatchJobsOptions.Status []string`: only batches in these states
+  (`pending`, `running`, `paused`, `completed`, `failed`, `cancelled`,
+  `held_quota`), sent as the repeated `status` query parameter; empty sends
+  none. `Total` then counts the matching batches. A state the API does not
+  know is an `*ApiError` (422). GAP-SDK-32.
+
+#### Changed
+- `CrawlResult.ResourceBytes` docs: the crawl's status also counts
+  `outside_pages`, the crawl's requests that belong to no page (robots.txt,
+  sitemaps, API probes); a `PageNode`'s own `ResourceBytes` never has it.
+  The map is read whole, so the key was already passed through. GAP-SDK-33.
+- `CrawlEstimateSite.ProbeError` docs: it says why the probe found less,
+  for example that the sitemap could not be read within the probe's 12 s
+  and no page of it was counted (which does not mean the site has none).
+  GAP-SDK-33.
+
+#### API changes seen through the SDK (no SDK code changed)
+- `POST batch-jobs` checks its body: a body that is not an object, or
+  `urls` that is not a list, is an `*ApiError` 422 with FastAPI's
+  validation list in `detail` (kobe-scraper fdc554a4, `BatchJobCreate`,
+  GAP-BATCH-12). An empty `urls` list is still 422 with the sentence
+  `urls must be a non-empty list`.
+- Evadr and Fetchyr answer an unexpected failure with a fixed text, never
+  its cause (kobe-scraper `modules/evadr/router.py:319`,
+  `modules/fetchyr/router.py:31`; GAP-SEC-63): a failed `Evadr.Fetch` is an
+  `*UpstreamError` whose message is `Fetch failed`. A fetch that used up
+  the organisation's data allowance while it ran is now a
+  `*QuotaExceededError` (429 `gb_exhausted`), not a 502 whose text began
+  `Fetch failed: gb_exhausted`.
+
 ### Crawl resource counts (28 November 2026; GAP-SDK-31)
 
 For kobe-scraper main 3ea9db55 (`modules/webgrph/router.py:112-113`,
