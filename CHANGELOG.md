@@ -4,6 +4,22 @@ All notable changes to the KLOAKD Go SDK are documented here.
 
 ## [Unreleased]
 
+### Fetchyr's 503 when no crawler ran the task (29 November 2026; GAP-SDK-34)
+
+For kobe-scraper f947fdc9 and later (`modules/fetchyr/router.py`
+`_not_run`, GAP-R1W-453).
+
+#### Added
+- `CrawlerTaskNotRunError` (and `CrawlerTaskNotRunCode`): 503
+  `crawler_task_not_run` from `Fetchyr.Authenticate`, `DetectForms` and
+  `FillForm` when the task did not run to its end on a crawler. `Reason`
+  is the API's `detail.reason` (`no_crawler_free`, `episode_overran`,
+  `episode_task_failed` or `not_run`) and `Message` its `detail.message`.
+  It embeds `ApiError`, and `errors.As` with an `*ApiError` also matches
+  it, so code that checked for `*ApiError` still does. Not retried (a
+  `POST`). A 503 whose `detail` is a string is still an `*ApiError` with
+  that text.
+
 ### Batch list by status, and crawl data notes (28 November 2026; GAP-SDK-32, GAP-SDK-33)
 
 For kobe-scraper main fdc554a4 and later (`kernel/jobs_runs_router.py`
