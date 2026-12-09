@@ -57,7 +57,9 @@ type CrawlEstimatePlanLimits struct {
 // CrawlEstimateSite is what the API's probe of the site found. SitemapPages
 // is nil when no sitemap was found; HomepageLinks (same-host links on the
 // start page) is nil when the start page was not fetched; ProbeError says
-// why the probe failed.
+// why the probe found less, for example that the site did not answer, or
+// that the sitemap could not be read within the probe's 12 s and no page of
+// it was counted (which does not mean the site has none).
 type CrawlEstimateSite struct {
 	Reachable     bool    `json:"reachable"`
 	SitemapPages  *int    `json:"sitemap_pages"`
@@ -253,8 +255,10 @@ type CrawlExtractContinueResult struct {
 // ContinueCrawlExtract continues a crawl-extract job's crawl and then
 // extracts the new pages (POST webgrph/crawl-extract/{job_id}/continue;
 // the API answers 202). With no options it sends no body; with options it
-// raises MaxPages and MaxDepth (and MaxDataMB). The job keeps its id;
-// wait for it again with WaitForCrawlExtract.
+// raises MaxPages and MaxDepth (and MaxDataMB). As with ContinueCrawl, the
+// pages an earlier part did not get are asked for again, and each attempt
+// uses data. The job keeps its id; wait for it again with
+// WaitForCrawlExtract.
 //
 // A job that cannot be continued is an *ApiError whose Code is the API's
 // detail.error: 409 "continue_needs_more_pages" (it stopped at max_pages:

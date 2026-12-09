@@ -302,6 +302,35 @@ func (e *PollURLRefusedError) Error() string {
 	return fmt.Sprintf("PollURLRefusedError: %s", e.Message)
 }
 
+// CrawlerTaskNotRunCode is the API's error code for a Fetchyr task that no
+// crawler ran to its end.
+const CrawlerTaskNotRunCode = "crawler_task_not_run"
+
+// CrawlerTaskNotRunError is returned for HTTP 503 "crawler_task_not_run":
+// Fetchyr.Authenticate, DetectForms or FillForm did not run to its end on
+// a crawler (kobe-scraper modules/fetchyr/router.py _not_run). Message is
+// the API's detail.message. Reason is detail.reason: "no_crawler_free"
+// (try again shortly), "episode_overran", "episode_task_failed" or
+// "not_run". It is not retried (a POST). errors.As with an *ApiError also
+// matches it.
+type CrawlerTaskNotRunError struct {
+	ApiError
+	Reason string
+}
+
+// As makes a CrawlerTaskNotRunError also an *ApiError for errors.As.
+func (e *CrawlerTaskNotRunError) As(target interface{}) bool {
+	if ae, ok := target.(**ApiError); ok {
+		*ae = &e.ApiError
+		return true
+	}
+	return false
+}
+
+func (e *CrawlerTaskNotRunError) Error() string {
+	return fmt.Sprintf("CrawlerTaskNotRunError(%d): %s (reason=%s)", e.StatusCode, e.Message, e.Reason)
+}
+
 // detailMap returns body["detail"] when the API sent a structured detail.
 func detailMap(body map[string]interface{}) map[string]interface{} {
 	if d, ok := body["detail"].(map[string]interface{}); ok {
@@ -498,6 +527,9 @@ func raiseForStatus(statusCode int, body map[string]interface{}, headers http.He
 		}
 		return &RateLimitError{KloakdError: base, RetryAfter: retryAfter(60), ResetAt: str("reset_at"),
 			QuotaUsed: int(num("quota_used")), QuotaLimit: int(num("quota_limit")), UpgradeURL: str("upgrade_url")}
+	case statusCode == 503 && code == CrawlerTaskNotRunCode:
+		// modules/fetchyr/router.py _not_run (GAP-R1W-453).
+		return &CrawlerTaskNotRunError{ApiError: ApiError{KloakdError: base}, Reason: str("reason")}
 	case statusCode == 503 && code == "billing_unavailable":
 		return &BillingUnavailableError{KloakdError: base, RetryAfter: retryAfter(30)}
 	case statusCode == 502:

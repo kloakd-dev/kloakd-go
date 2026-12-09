@@ -103,6 +103,14 @@ type PageNode struct {
 	// (metadata.fetch_error). nil when the API sent none.
 	FetchStatus *string
 	FetchError  *string
+	// ResourceBytes is what fetching the page weighed, in bytes by request
+	// category (metadata.resource_bytes: document, script, data, images,
+	// media, fonts, stylesheets, tracking), every attempt's, failed ones
+	// included; BlockedRequests the requests the job's IncludeResources
+	// blocked, by category (metadata.blocked_requests). nil when not
+	// reported.
+	ResourceBytes   map[string]int
+	BlockedRequests map[string]int
 }
 
 // CrawlResult is returned by Webgrph.Crawl, WaitForCrawl and StartCrawl.
@@ -164,6 +172,16 @@ type CrawlResult struct {
 	DataUsedMB       *float64
 	MaxDataMB        *float64
 	IncludeResources []string
+	// ResourceBytes is the crawl's pages' fetch weight in bytes, summed by
+	// request category (resource_bytes), every attempt's, with
+	// "outside_pages": the crawl's requests that belong to no page
+	// (robots.txt, sitemaps, API probes), so the categories come close to
+	// the crawl's data use (a page's own ResourceBytes has no
+	// "outside_pages"); BlockedRequests
+	// the requests IncludeResources blocked, summed by category
+	// (blocked_requests). nil until the crawl reports them.
+	ResourceBytes   map[string]int
+	BlockedRequests map[string]int
 }
 
 // CrawlEvent is yielded by Webgrph.CrawlStream and Webgrph.CrawlEvents: a

@@ -195,8 +195,8 @@ func liveRoutes(t *testing.T) map[string]bool {
 // sdkCalls scans the SDK's source for every route it calls, as
 // "METHOD path" with parameters as {}.
 func sdkCalls(t *testing.T) map[string]bool {
-	call := regexp.MustCompile(`\.t\.(get|getList|getRaw|download|post|postRaw|postFollowing|patch|delete|postStream|getStream|do|request)\(ctx,\s*(?:http\.Method(\w+),\s*)?(?:fmt\.Sprintf\(|pathf\()?"([^"]+)"`)
-	verbs := map[string]string{"get": "GET", "getList": "GET", "getRaw": "GET", "download": "GET", "post": "POST", "postRaw": "POST",
+	call := regexp.MustCompile(`\.t\.(get|getRepeated|getList|getRaw|download|post|postRaw|postFollowing|patch|delete|postStream|getStream|do|request)\(ctx,\s*(?:http\.Method(\w+),\s*)?(?:fmt\.Sprintf\(|pathf\()?"([^"]+)"`)
+	verbs := map[string]string{"get": "GET", "getRepeated": "GET", "getList": "GET", "getRaw": "GET", "download": "GET", "post": "POST", "postRaw": "POST",
 		"postFollowing": "POST", "patch": "PATCH", "delete": "DELETE", "postStream": "POST", "getStream": "GET"}
 	files, _ := filepath.Glob("*.go")
 	calls := map[string]bool{}

@@ -1,5 +1,17 @@
 # Routes called by the Go SDK
 
+## Unreleased: crawl resource counts and Kolektr list bounds
+
+From kobe-scraper main 3ea9db55. No route is added or removed; `testdata/routes.tsv` is unchanged.
+
+| Call | Change |
+|---|---|
+| `GET webgrph/crawl/{crawl_id}` | reads `resource_bytes` and `blocked_requests` (`CrawlStatusResponse`, `modules/webgrph/router.py:197-198`) into `CrawlResult.ResourceBytes`, `BlockedRequests` |
+| `GET webgrph/crawl/{crawl_id}/pages` | reads `metadata.resource_bytes` and `metadata.blocked_requests` (`NodeMetadata`, `router.py:112-113`) into `PageNode.ResourceBytes`, `BlockedRequests` |
+| `GET kolektr/jobs` | `page` from 1, `limit` 1 to 100; 422 outside them (`modules/kolektr/router.py:947`, `:953-954`) |
+| `GET kolektr/scrapers` | `page` from 1, `page_size` 1 to 100; 422 outside them (`router.py:1045-1046`) |
+| `GET kolektr/content` | `page` from 1, `page_size` 1 to 100; 422 outside them (`router.py:1189-1190`) |
+
 ## Unreleased: robots.txt acknowledgement
 
 From kobe-scraper `core/compliance/robots.py` (`RobotsAcknowledgementField`, `stop_detail`, `unavailable`), deployed 19 Nov 2026. No route is added or removed; `testdata/routes.tsv` is unchanged.
@@ -51,8 +63,8 @@ Checked against kobe-scraper integration/2026-11-12b (228857dc): `kernel/jobs_ru
 
 | Call | Change |
 |---|---|
-| `POST batch-jobs` | new: `Client.CreateBatchJob`; body `{urls, extraction_config?, crawl_id?, entity_type?, fields?}`; 201; 403 `test_key_not_allowed`, 409 `concurrent_limit`, 413 `batch_too_large`, 422 for no URLs, 503 `dispatch_failed` |
-| `GET batch-jobs` | new: `Client.ListBatchJobs`; `page`, `page_size` (1–100) |
+| `POST batch-jobs` | new: `Client.CreateBatchJob`; body `{urls, extraction_config?, crawl_id?, entity_type?, fields?}`; 201; 403 `test_key_not_allowed`, 409 `concurrent_limit`, 413 `batch_too_large`, 422 for no URLs, 503 `dispatch_failed`; a body that is not an object, or `urls` that is not a list, is 422 with FastAPI's validation list in `detail` (kobe-scraper fdc554a4, `BatchJobCreate`, GAP-BATCH-12) |
+| `GET batch-jobs` | new: `Client.ListBatchJobs`; `page`, `page_size` (1–100); `status`, repeated for several states (`pending`, `running`, `paused`, `completed`, `failed`, `cancelled`, `held_quota`; any other value 422), and `total` then counts the matching batches (kobe-scraper fdc554a4, GAP-BATCH-10); the SDK sends it from `ListBatchJobsOptions.Status` (GAP-SDK-32) |
 | `GET batch-jobs/{batch_job_id}` | new: `Client.GetBatchJob` |
 | `GET batch-jobs/{batch_job_id}/results` | new: `Client.GetBatchJobResults`; `limit` (1–1000), `offset`; each item is `{job_id, url, status, extracted_data, api_data}` |
 | `POST batch-jobs/{batch_job_id}/pause` | new: `Client.PauseBatchJob`; only a running batch; a paused one answers 200 unchanged; otherwise 409 `invalid_batch_transition` |
