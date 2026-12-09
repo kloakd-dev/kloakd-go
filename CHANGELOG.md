@@ -2,7 +2,7 @@
 
 All notable changes to the KLOAKD Go SDK are documented here.
 
-## [Unreleased]
+## [0.8.0] — 2026-12-09
 
 ### Changed: a refused poll_url is a typed error (GAP-SEC-37)
 

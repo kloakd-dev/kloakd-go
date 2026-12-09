@@ -1,6 +1,6 @@
 # Routes called by the Go SDK
 
-## Unreleased: crawl resource counts and Kolektr list bounds
+## 0.8.0: crawl resource counts and Kolektr list bounds
 
 From kobe-scraper main 3ea9db55. No route is added or removed; `testdata/routes.tsv` is unchanged.
 
@@ -12,7 +12,7 @@ From kobe-scraper main 3ea9db55. No route is added or removed; `testdata/routes.
 | `GET kolektr/scrapers` | `page` from 1, `page_size` 1 to 100; 422 outside them (`router.py:1045-1046`) |
 | `GET kolektr/content` | `page` from 1, `page_size` 1 to 100; 422 outside them (`router.py:1189-1190`) |
 
-## Unreleased: robots.txt acknowledgement
+## 0.8.0: robots.txt acknowledgement
 
 From kobe-scraper `core/compliance/robots.py` (`RobotsAcknowledgementField`, `stop_detail`, `unavailable`), deployed 19 Nov 2026. No route is added or removed; `testdata/routes.tsv` is unchanged.
 
@@ -28,7 +28,7 @@ From kobe-scraper `core/compliance/robots.py` (`RobotsAcknowledgementField`, `st
 
 Not called by the SDK, though the API takes the field there: `analysis/complexity`, `analysis/site-profile`, `analysis/page-structure`, `analysis/element-preview`, `analysis/validate-selectors`, `batch/url-import`.
 
-## Unreleased: cost control
+## 0.8.0: cost control
 
 From COST-CONTROL-CONTRACT.md (15 Nov 2026), built on kobe-scraper feature/2026-11-15-cost-control. The estimate, fetch/extract `include_resources` and crawl-extract continue rows were checked against its routers at 964ba78c by the coordinating agent; and checked on 15 Nov against the route table of kobe-scraper feature/2026-11-15-cost-control at f6403fc5, generated with the module routers mounted as `kernel/bootstrap.py` does: it matches the 286 rows here except routes these lists have never carried (FastAPI's `/docs`, `/redoc`, `/openapi.json`, and the watcher and crawler health routes under `/api/v1/health/`, which take the watch token), so the list stands as the generated one. The three new routes were added to `testdata/routes.tsv` by hand (286 rows); `TestContract_CostControlRoutesAreCalled` checks them. 
 
@@ -45,7 +45,7 @@ From COST-CONTROL-CONTRACT.md (15 Nov 2026), built on kobe-scraper feature/2026-
 
 `GET activity/usage` (`by_proxy_type_bytes`) is not called by the SDK.
 
-## Unreleased: crawl estimate and continue with options
+## 0.8.0: crawl estimate and continue with options
 
 From CRAWL-ESTIMATE-CONTRACT.md (14 Nov 2026); the API builds these on feature/2026-11-14-crawl-estimate, so they are not yet checked against a kobe-scraper commit. The three new routes were added to `testdata/routes.tsv` by hand (283 rows); `TestContract_EstimateAndContinueRoutesAreCalled` checks them. Re-check against the API's branch before release.
 
