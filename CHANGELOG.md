@@ -4,6 +4,14 @@ All notable changes to the KLOAKD Go SDK are documented here.
 
 ## [Unreleased]
 
+### Changed: a refused poll_url is a typed error (GAP-SEC-37)
+
+- A 202's `poll_url` that is not on the base URL's scheme and host (or
+  cannot be parsed) is now a `*PollURLRefusedError` (`Code`
+  `"poll_url_refused"`, `PollURL`, `AllowedOrigin`) instead of a plain
+  error; the message still says "not on the API host". It was already
+  refused before any request; the host comparison now ignores case.
+
 ### Fetchyr's 503 when no crawler ran the task (29 November 2026; GAP-SDK-34)
 
 For kobe-scraper f947fdc9 and later (`modules/fetchyr/router.py`

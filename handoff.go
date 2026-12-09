@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"strings"
 	"time"
 )
 
@@ -74,13 +75,21 @@ func (t *transport) resolvePollURL(pollURL string) (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("kloakd: parse base URL: %w", err)
 	}
+	allowed := base.Scheme + "://" + base.Host
+	refuse := func(why string) error {
+		return &PollURLRefusedError{
+			KloakdError: KloakdError{Code: "poll_url_refused",
+				Message: fmt.Sprintf("kloakd: poll_url %q is not on the API host %s%s", pollURL, allowed, why)},
+			PollURL: pollURL, AllowedOrigin: allowed,
+		}
+	}
 	ref, err := url.Parse(pollURL)
 	if err != nil {
-		return "", fmt.Errorf("kloakd: parse poll_url %q: %w", pollURL, err)
+		return "", refuse(fmt.Sprintf(" (unparseable: %v)", err))
 	}
 	resolved := base.ResolveReference(ref)
-	if resolved.Scheme != base.Scheme || resolved.Host != base.Host {
-		return "", fmt.Errorf("kloakd: poll_url %q is not on the API host", pollURL)
+	if resolved.Scheme != base.Scheme || !strings.EqualFold(resolved.Host, base.Host) {
+		return "", refuse("")
 	}
 	return resolved.String(), nil
 }

@@ -286,6 +286,22 @@ func (e *ApiError) Error() string {
 	return fmt.Sprintf("ApiError(%d): %s", e.StatusCode, e.Message)
 }
 
+// PollURLRefusedError is returned when a 202's poll_url is not on the
+// configured base URL's scheme and host (or cannot be parsed). The poll
+// carries the API key, so it is not followed and nothing is sent there
+// (GAP-SEC-37). Code is "poll_url_refused".
+type PollURLRefusedError struct {
+	KloakdError
+	// PollURL is the poll_url the API answered with.
+	PollURL string
+	// AllowedOrigin is the base URL's scheme://host, the only one polled.
+	AllowedOrigin string
+}
+
+func (e *PollURLRefusedError) Error() string {
+	return fmt.Sprintf("PollURLRefusedError: %s", e.Message)
+}
+
 // CrawlerTaskNotRunCode is the API's error code for a Fetchyr task that no
 // crawler ran to its end.
 const CrawlerTaskNotRunCode = "crawler_task_not_run"

@@ -96,7 +96,10 @@ and returns the same typed result a direct answer would have. This applies to
 `Client.UnifiedScrape`. A
 failed or expired job is an `*kloakd.ApiError` with `Code` `"job_failed"`; a
 job still running at `PollTimeout` has `Code` `"job_timeout"`; `JobID` names
-the job. Cancelling `ctx` stops the wait.
+the job. A `poll_url` not on the base URL's scheme and host is a
+`*kloakd.PollURLRefusedError` (`Code` `"poll_url_refused"`) before any poll:
+the poll carries your API key, so it is never sent elsewhere. Cancelling
+`ctx` stops the wait.
 
 The default `Timeout` (100 s) is above the API's 85 s wait, so the 202
 arrives before the client gives up. To resume a wait that ended with
