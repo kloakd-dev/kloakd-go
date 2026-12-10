@@ -2,7 +2,7 @@
 
 All notable changes to the KLOAKD Go SDK are documented here.
 
-## [Unreleased]
+## [0.8.1] — 2026-12-10
 
 From the end-to-end test against the live API of 10 December 2026.
 

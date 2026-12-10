@@ -1,12 +1,12 @@
 # Routes called by the Go SDK
 
-## Unreleased: whoami and usage
+## 0.8.1: whoami and usage
 
 From kobe-scraper `kernel/whoami_router.py` and
 `api/v1/kernel/activity_router.py` (`activity_usage`); both routes were in
 the backend's list (`testdata/routes.tsv`).
 
-| Method | Path | Unreleased |
+| Method | Path | 0.8.1 |
 |---|---|---|
 | GET | /api/v1/auth/whoami | `Client.WhoAmI` and `NewFromAPIKey`; the path is from the API root, not under the organisation |
 | GET | activity/usage | `Client.Usage` |
