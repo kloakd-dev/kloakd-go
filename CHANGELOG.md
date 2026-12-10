@@ -2,6 +2,26 @@
 
 All notable changes to the KLOAKD Go SDK are documented here.
 
+## [Unreleased]
+
+From the end-to-end test against the live API of 10 December 2026.
+
+### Added
+- `Client.WhoAmI(ctx)` (`GET /api/v1/auth/whoami`): the organisation the
+  key acts for (`*WhoAmI`: `OrganizationID`, `OrganizationSlug`,
+  `OrganizationName`, `PlanTier`, `EntitledModules`, `Credential`, `Raw`).
+- `Client.Usage(ctx)` (`GET activity/usage`): the billing period's data use
+  (`*Usage`: `GBUsed`, `GBLimit`, `GBRemaining`, `GBPct`,
+  `TopupGBRemaining`, `Allowed`, `Reason`, `ByKindBytes`, `Periods`, `Raw`).
+- `NewFromAPIKey(ctx, cfg)`: a client for the key's organisation, asked of
+  whoami, so `OrganizationID` is not needed; `Client.OrganizationID()`
+  names it. The whoami request is sent without `X-Kloakd-Organization`.
+
+### Fixed
+- README: `TotalPages` counts every page the crawl found, fetched or not.
+- README: batch `Fields` are a request to the AI extractor, which names
+  the fields itself; exact fields need `ExtractionConfig` selectors.
+
 ## [0.8.0] — 2026-12-09
 
 ### Changed: a refused poll_url is a typed error (GAP-SEC-37)

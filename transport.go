@@ -69,7 +69,10 @@ func newTransport(cfg Config) *transport {
 
 func (t *transport) setHeaders(req *http.Request, hasBody bool) {
 	req.Header.Set("Authorization", "Bearer "+t.apiKey)
-	req.Header.Set("X-Kloakd-Organization", t.organizationID)
+	if t.organizationID != "" {
+		// NewFromAPIKey asks whoami before it knows the organisation.
+		req.Header.Set("X-Kloakd-Organization", t.organizationID)
+	}
 	req.Header.Set("X-Kloakd-SDK", "go/"+sdkVersion)
 	req.Header.Set("User-Agent", userAgent)
 	if hasBody {

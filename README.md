@@ -69,6 +69,26 @@ func main() {
 }
 ```
 
+## Your organisation and data use
+
+Every route takes your organisation's id. `NewFromAPIKey` asks the API which
+organisation the key acts for, so the key is all you need; `WhoAmI` and
+`Usage` are not metered:
+
+```go
+client, err := kloakd.NewFromAPIKey(ctx, kloakd.Config{APIKey: os.Getenv("KLOAKD_API_KEY")}) // GET /api/v1/auth/whoami
+me, err := client.WhoAmI(ctx)
+fmt.Println(me.OrganizationID, me.PlanTier, me.EntitledModules)
+
+used, err := client.Usage(ctx) // GET activity/usage
+fmt.Println(used.GBUsed, used.GBLimit, used.GBRemaining, used.ByKindBytes)
+```
+
+`PlanTier` is the billing tier every route applies. `GBLimit` and
+`GBRemaining` are nil on an unlimited plan; `Allowed` is false when new work
+would be refused (`Reason`, for example `gb_exhausted`). An invalid key
+returns `*AuthenticationError`.
+
 ## Configuration
 
 ```go
@@ -161,7 +181,8 @@ analysis, err := client.Evadr.Analyze(ctx, url, nil)
 ```go
 // Crawl a site: starts the crawl, waits for it, returns every page
 crawl, err := client.Webgrph.Crawl(ctx, url, &kloakd.CrawlOptions{MaxDepth: 3, MaxPages: 100})
-// crawl.TotalPages and len(crawl.Pages) count fetched pages only
+// crawl.TotalPages and len(crawl.Pages) count every page found, fetched or
+// not; crawl.PagesFetched and PagesUnfetched say how many were fetched
 
 // Or start it and wait for it by id (nil: poll every 3 s, for 60 min)
 started, err := client.Webgrph.StartCrawl(ctx, url, nil)
@@ -181,9 +202,10 @@ for event := range ch {
     fmt.Println(event.EventType, event.StageID, event.Message)
 }
 
-// The pages listing, one page at a time (Limit 1-1000, default 100). Only
-// fetched pages are listed; IncludeGrouping also returns the tree's
-// grouping folders (PageNode.IsGrouping), which were not fetched.
+// The pages listing, one page at a time (Limit 1-1000, default 100). Every
+// page found is listed, fetched or not (each page's fetch status says
+// which); IncludeGrouping also returns the tree's grouping folders
+// (PageNode.IsGrouping), which were not fetched.
 pages, err := client.Webgrph.ListCrawlPages(ctx, crawl.CrawlID, &kloakd.CrawlPagesOptions{Limit: 500})
 for pages.NextCursor != "" {
     pages, err = client.Webgrph.ListCrawlPages(ctx, crawl.CrawlID,
@@ -511,6 +533,11 @@ content is the site's own HTML: do not render it with scripts enabled.
 
 A batch extracts a list of URLs, one item per URL, and holds one work slot
 until it ends. It needs a live key (a test key is refused with 403).
+
+`EntityType` and `Fields` ask the AI extractor for items of that kind: it
+decides the field names itself, and may not use yours. For exact fields,
+give CSS selectors instead:
+`ExtractionConfig: map[string]interface{}{"selectors": map[string]interface{}{"title": "h1"}}`.
 
 ```go
 batch, err := client.CreateBatchJob(ctx,
