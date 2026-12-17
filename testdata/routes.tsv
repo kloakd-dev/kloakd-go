@@ -1,6 +1,7 @@
 DELETE	/api/v1/auth/api-keys/{key_id}
 DELETE	/api/v1/organizations/{organization_id}
 DELETE	/api/v1/organizations/{organization_id}/batch/{batch_job_id}
+DELETE	/api/v1/organizations/{organization_id}/browser/sessions/{session_id}
 DELETE	/api/v1/organizations/{organization_id}/evadr/proxies/{name}
 DELETE	/api/v1/organizations/{organization_id}/fetchyr/account/credentials/{name}
 DELETE	/api/v1/organizations/{organization_id}/fetchyr/sessions/{artifact_id}
@@ -59,6 +60,7 @@ GET	/api/v1/organizations/{organization_id}/batch-jobs/{batch_job_id}
 GET	/api/v1/organizations/{organization_id}/batch-jobs/{batch_job_id}/export
 GET	/api/v1/organizations/{organization_id}/batch-jobs/{batch_job_id}/results
 GET	/api/v1/organizations/{organization_id}/batch-jobs/{batch_job_id}/stream
+GET	/api/v1/organizations/{organization_id}/browser/sessions/{session_id}
 GET	/api/v1/organizations/{organization_id}/evadr/jobs/{job_id}
 GET	/api/v1/organizations/{organization_id}/evadr/jobs/{job_id}/events
 GET	/api/v1/organizations/{organization_id}/evadr/proxies
@@ -211,6 +213,8 @@ POST	/api/v1/organizations/{organization_id}/batch-jobs/{batch_job_id}/cancel
 POST	/api/v1/organizations/{organization_id}/batch-jobs/{batch_job_id}/pause
 POST	/api/v1/organizations/{organization_id}/batch-jobs/{batch_job_id}/resume
 POST	/api/v1/organizations/{organization_id}/batch/url-import
+POST	/api/v1/organizations/{organization_id}/browser/sessions
+POST	/api/v1/organizations/{organization_id}/browser/sessions/{session_id}/actions
 POST	/api/v1/organizations/{organization_id}/evadr/analyze
 POST	/api/v1/organizations/{organization_id}/evadr/fetch
 POST	/api/v1/organizations/{organization_id}/evadr/fetch/async

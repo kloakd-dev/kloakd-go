@@ -783,6 +783,31 @@ data, err = client.Kolektr.ExtractHTML(ctx, html, url, nil)
 jobs, err := client.Kolektr.ListJobs(ctx, &kloakd.ListJobsOptions{Page: 1, Limit: 50, StatusFilter: "completed"})
 ```
 
+### `client.Browser` — Browser sessions and KloakdPage (0.9.0)
+
+A browser session is a real browser on Kloakd's crawlers, through a residential exit, that you drive one step at a time. `client.Browser.Page` opens one and gives it the common calls of a Playwright `Page`:
+
+```go
+page, err := client.Browser.Page(ctx, &kloakd.BrowserOpenOptions{StartURL: "https://example.com", Country: "US"})
+if err != nil {
+    log.Fatal(err)
+}
+defer page.Close(ctx)
+
+_ = page.Fill(ctx, "input[name=q]", "oolong") // Playwright selectors: CSS, text=, xpath=, role=
+_ = page.Click(ctx, "text=Search")
+_ = page.Press(ctx, "input[name=q]", "Enter")
+_, _ = page.SelectOption(ctx, "select#size", "Large")
+fmt.Println(page.Title(), page.URL())
+_, _ = page.Screenshot(ctx, "shot.png")
+text, _ := page.Text(ctx) // the page as Markdown
+_ = page.Click(ctx, kloakd.Ref(4)) // element 4 of the last look (page.Look)
+```
+
+Each call is one Kloakd step: Kloakd's own browser does the work, so the page sees none of the commands bot checks detect in a client's own DevTools (CDP) connection. A step that pays or deletes returns `*ApprovalRequiredError` until a person approves it in the dashboard (Browser sessions); send it again with `client.Browser.Step(ctx, page.SessionID, "click", map[string]interface{}{"selector": ..., "approval_id": e.ApprovalID})`. A step that cannot be done returns `*BrowserStepError` (`Page` is the look after it).
+
+`client.Browser.Open`, `Get`, `Step` and `Close` are the raw routes. `BrowserOpenOptions{CDP: true}` also gives a `connect_url` for your own Playwright, Puppeteer, Stagehand or Browser Use client, and `CDPProtected: true` holds back the commands bot checks detect.
+
 ## Error Handling
 
 ```go

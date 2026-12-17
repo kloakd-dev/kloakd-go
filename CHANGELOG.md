@@ -2,6 +2,24 @@
 
 All notable changes to the KLOAKD Go SDK are documented here.
 
+## [0.9.0] — Unreleased
+
+### Added
+- `Client.Browser`: browser sessions (`Open`, `Get`, `Step`, `Close`;
+  kobe-scraper `api/v1/browser_sessions.py`). `Open` waits for a browser
+  still starting and keeps the `connect_url` of a `CDP: true` session.
+- `Client.Browser.Page(ctx, opts)` returns a `*KloakdPage` with the common
+  calls of a Playwright `Page`: `Goto`, `Click`, `Fill`, `Type`, `Press`,
+  `SelectOption`, `Scroll`, `WaitForTimeout`, `GoBack`, `Reload`, `Title`,
+  `URL`, `Text`, `Screenshot`, `Observe`, `Keyboard.Press`, `Close`.
+  Selectors are Playwright selectors, sent as the step's `selector` (needs
+  the API of 17 Dec 2026 or later); `kloakd.Ref(n)` is element `n` of the
+  last look.
+- `*BrowserStepError` (a step that could not be done) and
+  `*ApprovalRequiredError` (a step that pays or deletes waits for a person;
+  `ApprovalID`).
+- `testdata/routes.tsv`: the four browser-session routes.
+
 ## [0.8.1] — 2026-12-10
 
 From the end-to-end test against the live API of 10 December 2026.

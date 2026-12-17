@@ -672,7 +672,10 @@ func TestContract_BatchAndUnifiedScrapeRoutesAreLiveAndCalled(t *testing.T) {
 // webgrph/crawl-extract/{job_id}/continue, and the three routes of
 // COST-CONTROL-CONTRACT.md (15 Nov 2026) added by hand while the API
 // builds them on feature/2026-11-15-cost-control: POST webgrph/map, GET
-// artifacts/{artifact_id} and GET artifacts/{artifact_id}/content.
+// artifacts/{artifact_id} and GET artifacts/{artifact_id}/content; and
+// the four browser-session routes of kobe-scraper main eec50a9
+// (api/v1/browser_sessions.py: POST browser/sessions, GET and DELETE
+// browser/sessions/{session_id}, POST browser/sessions/{session_id}/actions).
 func TestContract_TheRouteListIsTheIntegrationBranchs(t *testing.T) {
 	f, err := os.Open(filepath.Join("testdata", "routes.tsv"))
 	if err != nil {
@@ -690,7 +693,7 @@ func TestContract_TheRouteListIsTheIntegrationBranchs(t *testing.T) {
 			t.Errorf("a removed performance route is still listed: %s", sc.Text())
 		}
 	}
-	if rows != 286 {
-		t.Errorf("expected 286 routes, found %d", rows)
+	if rows != 290 {
+		t.Errorf("expected 290 routes, found %d", rows)
 	}
 }
