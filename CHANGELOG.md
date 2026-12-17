@@ -2,7 +2,7 @@
 
 All notable changes to the KLOAKD Go SDK are documented here.
 
-## [0.9.0] — Unreleased
+## [0.9.0] — 2026-12-17
 
 ### Added
 - `Client.Browser`: browser sessions (`Open`, `Get`, `Step`, `Close`;
