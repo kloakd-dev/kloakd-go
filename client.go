@@ -83,6 +83,8 @@ type Client struct {
 	Parlyr  *ParlyrNamespace
 	Fetchyr *FetchyrNamespace
 	Kolektr *KolektrNamespace
+	// Browser opens and drives browser sessions (0.9.0).
+	Browser *BrowserNamespace
 
 	t *transport
 }
@@ -106,6 +108,7 @@ func New(cfg Config) (*Client, error) {
 	c.Parlyr = &ParlyrNamespace{t: t}
 	c.Fetchyr = &FetchyrNamespace{t: t}
 	c.Kolektr = &KolektrNamespace{t: t}
+	c.Browser = &BrowserNamespace{t: t}
 	return c, nil
 }
 

@@ -1,5 +1,18 @@
 # Routes called by the Go SDK
 
+## 0.9.0: browser sessions
+
+From kobe-scraper `api/v1/browser_sessions.py` (main eec50a9; `selector` on
+steps from kobe-scraper PR 36). The four routes are added to
+`testdata/routes.tsv`.
+
+| Method | Path | 0.9.0 |
+|---|---|---|
+| POST | browser/sessions | `Browser.Open`, `Browser.Page` |
+| GET | browser/sessions/{session_id} | `Browser.Get`; `Open` polls it while the session is `starting` |
+| POST | browser/sessions/{session_id}/actions | `Browser.Step` and every `KloakdPage` call |
+| DELETE | browser/sessions/{session_id} | `Browser.Close`, `KloakdPage.Close` |
+
 ## 0.8.1: whoami and usage
 
 From kobe-scraper `kernel/whoami_router.py` and
